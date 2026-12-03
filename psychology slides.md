@@ -1407,22 +1407,6 @@ Together, the orienting system, the alerting system, and the executive system fo
 | Interrupts or intrudes | Left lateral frontal |
 | Cannot wait | Basal ganglia |
 
-**Image:** TABLE 5.1 A PROPOSAL FOR THE LINKAGE BETWEEN ADHD SYMPTOMS AND NEURAL NETWORKS.
-| Symptom | Neural network |
-|---|---|
-| **Problems in the alerting system** | |
-| Has difficulty sustaining attention | Right frontal cortex |
-| Fails to finish | Right posterior parietal |
-| Avoids sustained efforts | Locus ceruleus |
-| **Problems in the orienting system** | |
-| Is distracted by stimuli | Bilateral parietal |
-| Does not appear to listen | Superior colliculus |
-| Fails to pay close attention | Thalamus |
-| **Problems in the executive system** | |
-| Blurts out answers | Anterior cingulate |
-| Interrupts or intrudes | Left lateral frontal |
-| Cannot wait | Basal ganglia |
-
 **Notes:** People with attention deficit disorder are often overwhelmed by the flood of information that’s available to them, and they’re unable to focus on their chosen target. Table 5.1 summarizes one proposal about this disorder. Symptoms of ADHD are listed in the left column; the right column identifies brain areas (i.e., neu­ral networks) that may be the main source of each symptom.
 
 TABLE 5.1 A PROPOSAL FOR THE LINKAGE BETWEEN ADHD SYMPTOMS AND NEURAL NETWORKS
@@ -2456,6 +2440,7 @@ Retrieval paths—like any paths—have a starting point and an ending point: Th
 - Context-dependent learning is dependent on the state the learner is in during acquisition.
 
 **Image:** FIGURE 7.1 THE DESIGN OF A CONTEXT-DEPENDENT LEARNING EXPERIMENT.
+
 | | Test while... on land | Test while... underwater |
 |---|---|---|
 | **Learn while... on land** | Learning and test circumstances match | CHANGE of circumstances between learning and test |
@@ -2747,6 +2732,7 @@ In many circumstances, the specialness will be (accurately) interpreted as famil
 ## 30. The Nature of Familiarity
 
 **Image:** FIGURE 7.9 THE CHAIN OF EVENTS LEADING TO THE SENSE OF FAMILIARITY. Two flow charts.
+
 1. The steps leading to a judgment of familiarity: Exposure to a stimulus → Practice in perceiving → Fluency → Stimulus registered as "special" → Attribution of fluency, perhaps attribution to a specific prior event → Familiarity.
 2. The creation of an illusion of familiarity: Manipulation of stimulus presentation designed to make perceiving easier → Fluency → Stimulus registered as "special" → Attribution of fluency, perhaps attribution to a specific prior event → Familiarity.
 
@@ -2973,6 +2959,7 @@ Amygdala damage disrupted the implicit fear response to the blue light, but this
 ## 3. The Organization of Language (1)
 
 **Image:** FIGURE 10.1 THE HIERARCHY OF LINGUISTIC UNITS. Tree diagram of the sentence "The umpires talked to the players."
+
 - SENTENCE: The umpires talked to the players.
 - PHRASE: "The umpires" | "talked to the players"
 - WORD: The | umpires | talked | to | the | players
@@ -3126,6 +3113,7 @@ knows the word’s semantics—what the word means
 ## 17. Morphemes and Words (2)
 
 **Image:** FIGURE 10.6 KNOWING A WORD. Four sentences (an asterisk * marks a sentence that is not acceptable):
+
 (1) She can place the books on the table.
 (2) * She can place on the table.
 (3) * She can sleep the books on the table.
@@ -3588,14 +3576,6 @@ Relying on resemblance instead of probability is known as the representativeness
 | . . . the probability of an event being in a category or having certain properties. | . . . the representativeness heuristic—how much resemblance is there between that event and other events in the category? | . . . many categories are homogeneous enough so that the category members do resemble one another. | . . . many categories are not homogeneous! |
 | . . . the risks and potential benefits associated with an outcome. | . . . the affect heuristic—how does thinking about the outcome make you feel? | . . . substantial dangers are often deeply frightening. Positive outcomes often lead you to feel good. | . . . often, the level of emotion associated with an outcome is influenced by factors having little connection to the likelihood of the outcome. |
 | . . . the estimates of value. | . . . the effort heuristic—how much effort did you have to spend to gain the outcome? | . . . often, it takes more work to obtain things of higher value. | . . . often, value is independent of effort—consider what you can buy with $20 earned vs. $20 found on the street. |
-
-**Image:** TABLE 12.1 DIFFERENT TYPES OF ATTRIBUTE SUBSTITUTION.
-| You want to judge ... | Instead, you rely on ... | This usually works because ... | But this strategy can lead to error because ... |
-|---|---|---|---|
-| the frequency of occurrence in the world. | the availability heuristic: how easily can you think of cases? | events that are frequent in the world are likely to be more available in memory. | many factors other than frequency in the world can influence availability from memory! |
-| the probability of an event being in a category or having certain properties. | the representativeness heuristic: how much resemblance is there between that event and other events in the category? | many categories are homogeneous enough so that the category members do resemble one another. | many categories are not homogeneous! |
-| the risks and potential benefits associated with an outcome. | the affect heuristic: how does thinking about the outcome make you feel? | substantial dangers are often deeply frightening. Positive outcomes often lead you to feel good. | often, the level of emotion associated with an outcome is influenced by factors having little connection to the likelihood of the outcome. |
-| the estimates of value. | the effort heuristic: how much effort did you have to spend to gain the outcome? | often, it takes more work to obtain things of higher value. | often, value is independent of effort. Consider what you can buy with $20 earned vs. $20 found on the street. |
 
 **Notes:** TABLE 12.1 DIFFERENT TYPES OF ATTRIBUTE SUBSTITUTION
 
@@ -4291,6 +4271,7 @@ Savant syndrome: people with low intelligence scores (according to the standard 
 ## 7. Measuring Intelligence (3)
 
 **Image:** Sample questions from the verbal scale of the WAIS:
+
 - Vocabulary: Presents a series of words of increasing difficulty; asks for a definition of each word: "What is a lute?" or "What does solitude mean?"
 - Comprehension: Asks the test-taker to explain why certain social practices are followed or the meaning of common proverbs: "What does it mean to say, 'Don't judge a book by its cover'?"
 - Similarities: Presents pairs of objects and asks how the items in each pair are alike: "In what ways are an airplane and a car alike?"
