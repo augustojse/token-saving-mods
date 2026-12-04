@@ -369,8 +369,6 @@ This is the most important part of the plan. A memory skill that loses or corrup
 
 ---
 
----
-
 # Part B: Repository architecture for long-term use
 
 Part A finds the skills. Part B defines the repository that holds them. The goal is one general-purpose Claude Code repository that you can use for many years. It must stay organized, keep its memory safe, grow without clutter, improve itself and stay cheap to run.
