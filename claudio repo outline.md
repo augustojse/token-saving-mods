@@ -1,10 +1,16 @@
-# Claudio Repo Outline: Research Plan for the Best Skills
+# Claudio Repo Outline
 
 Date: 2026-12-04
-Target repository: `augustojse/token-saving-mods` (cloud use)
-Status: Research plan. The research is not done yet. The candidate data in this file comes from a first scan and must be checked in Phase 2.
+Target repository: a new private repository `claudio` (proposed, see decision D1). Research starts from `augustojse/token-saving-mods`.
+Status: Plan. Nothing is built yet. The candidate data comes from a first scan and must be checked in Phase 2.
+
+Contents:
+- Part A: research plan for the best skills (sections 1 to 12).
+- Part B: repository architecture for long-term use (sections B1 to B11).
 
 ---
+
+# Part A: Research plan for the best skills
 
 ## 1. Goal
 
@@ -363,7 +369,213 @@ This is the most important part of the plan. A memory skill that loses or corrup
 
 ---
 
-## 13. Sources from the first scan
+---
+
+# Part B: Repository architecture for long-term use
+
+Part A finds the skills. Part B defines the repository that holds them. The goal is one general-purpose Claude Code repository that you can use for many years. It must stay organized, keep its memory safe, grow without clutter, improve itself and stay cheap to run.
+
+## B1. Design principles
+
+| ID | Principle | What it means in practice |
+|---|---|---|
+| P1 | Plain files first | Memory, rules and catalogs are Markdown or JSON in git. A person can read and fix every file without a tool. No database is the only copy of anything. |
+| P2 | Load little, find much | Only small index files load at session start. Detail loads on demand. Every always-loaded file has a token budget. |
+| P3 | Measure before change | No rule, skill or hook is added or changed without a before-and-after measurement (Section B7). |
+| P4 | Every change is reversible | Every change is a git commit. A known-good tag always exists. A restore script exists and is tested. |
+| P5 | Humans approve, Claude proposes | Claude can capture lessons and write proposals. Only a person merges changes to rules, permissions and hooks. |
+| P6 | Modules, not a monolith | Each capability is a skill or a plugin with its own folder, version, tests and README. You can remove one without breaking the others. |
+| P7 | Cross-platform | Hooks and scripts run on Linux (cloud) and Windows (desktop). Use Python or Node, not PowerShell only. |
+| P8 | Pin and record third-party code | Every outside skill is pinned to a commit, with its license, security result and score recorded (Section B6). |
+| P9 | Prune on a schedule | Unused skills, stale memory and old logs are archived on a fixed schedule, not "when someone remembers". |
+
+## B2. Decisions to confirm before the build
+
+| ID | Decision | Recommendation | Reason |
+|---|---|---|---|
+| D1 | New repository or reuse `token-saving-mods`? | **New private repository named `claudio`.** Keep `token-saving-mods` as it is. | A clean start lets the structure below fit from day one. The mods move in later, after Linux tests (Section B10, phase 5). |
+| D2 | Where does project memory live when you work in other repositories? | **Tooling travels as a plugin. Each project keeps its own `memory/` with the same schema. Global preferences live in `claudio`.** | A cloud session only sees the repositories attached to it. Per-project memory always travels with the project. |
+| D3 | Who merges self-improvement changes? | **You merge. Claude opens a pull request.** | Prevents silent drift of rules and permissions. |
+| D4 | Commands or skills for slash commands? | **Skills.** | Skills load only their short description until used. One format is simpler to maintain. |
+
+## B3. Directory layout
+
+```
+claudio/
+├── CLAUDE.md                     # Core rules. Budget: 1,500 tokens. Points to other files, does not copy them.
+├── README.md                     # What the repo is, how to install, how to add a module
+├── CHANGELOG.md                  # One line per change, newest first
+├── .claude/
+│   ├── settings.json             # Marketplaces, enabled plugins, hooks, permissions (protected file)
+│   ├── skills/                   # First-party skills: one folder each (SKILL.md, scripts/, evals/)
+│   ├── agents/                   # Subagent definitions (cheap-model workers, reviewers)
+│   └── hooks/                    # Hook scripts in Python or Node (Linux and Windows)
+├── .claude-plugin/
+│   └── marketplace.json          # Makes claudio a plugin marketplace for your other projects
+├── plugins/                      # Packaged modules (memory tools, token mods), each with a version
+├── memory/
+│   ├── INDEX.md                  # Generated. Loads at session start. Budget: 2,000 tokens.
+│   ├── CATALOG.md                # Generated. One line per memory file and topic.
+│   ├── global/                   # Your preferences and conventions for all projects
+│   ├── entries/<type>/<id>.md    # One file per entry, with frontmatter (merge-friendly)
+│   ├── journal/YYYY-MM.md        # Append-only change log
+│   ├── archive/                  # Cold entries. Never loaded at start.
+│   └── schema/entry.schema.json  # Format that every entry must pass
+├── knowledge/                    # Long reference documents; graphify or code-index output paths
+├── registry/
+│   ├── skills.lock.json          # Third-party skills: upstream, commit, license, security, score
+│   ├── candidates.md             # Candidate register from Part A
+│   └── usage.json                # Generated. How often each skill and hook runs.
+├── evals/
+│   ├── tasks/                    # Fixed benchmark tasks (Part A, Phase 3)
+│   ├── baselines.json            # Current accepted numbers: tokens, cost, pass rate
+│   └── runs/                     # Summarized results (raw logs are git-ignored)
+├── improve/
+│   ├── lessons/inbox.md          # Captured lessons, not yet reviewed
+│   ├── proposals/                # One file per proposed change, with eval result
+│   └── decisions/                # Decision records (ADRs): what was decided and why
+├── scripts/                      # Memory lint, index build, budget check, backup, restore test
+├── templates/                    # Skill, agent, memory entry, proposal, decision record
+├── research/                     # Research notes and inspections (Part A output)
+├── docs/                         # How-to guides for people
+└── .github/workflows/            # CI: memory lint, budget check, security scan, eval smoke test
+```
+
+Note: `CLAUDE.md` must stay short. Put detail in `docs/` or a skill, and give one line in `CLAUDE.md` that says where it is.
+
+## B4. Memory and cataloguing (applies Section 10)
+
+1. **Three scopes.**
+
+   | Scope | Location | Loads |
+   |---|---|---|
+   | Global | `claudio/memory/global/` | Index line at every session start |
+   | Project | `<project>/memory/` (same schema) | Index at session start in that project |
+   | Session | Handoff file from the `handoff` mod | Only when you continue a session |
+
+2. **One entry per file.** Frontmatter fields: `id`, `type`, `created`, `confirmed`, `source`, `links`, `status`. Two sessions rarely change the same file, so git merges stay clean.
+3. **Generated indexes.** `scripts/build_index` writes `INDEX.md` and `CATALOG.md` from the entries. Nobody edits them by hand.
+4. **Write path.** A `remember` skill writes entries. It checks for duplicates, scans for secrets, validates the schema, writes atomically, appends to the journal and commits.
+5. **Read path.** Claude reads `INDEX.md` at start. It opens an entry file only when the index line is relevant.
+6. **Failsafes F1 to F10** from Section 10.3 apply. The SessionStart hook runs the memory lint. If a file fails, the hook restores the last good version from git and reports it.
+
+## B5. Expandability: how to add a capability
+
+1. Copy the template from `templates/skill/` or `templates/plugin/`.
+2. Write the `SKILL.md`. The description must be 100 words or fewer, because it loads in every session.
+3. Add at least 3 eval tasks in the module's `evals/` folder.
+4. Run the budget check and the eval. Record the result in a proposal file.
+5. Add one line to `CHANGELOG.md` and one row to `registry/skills.lock.json` (third-party) or the README module table (first-party).
+6. Open a pull request.
+
+Result: Every module has the same shape. You can find, test, upgrade or remove any module the same way.
+
+Note: For third-party skills, do not copy files by hand. Install from the upstream marketplace, pinned to a version. Record it in `skills.lock.json`.
+
+## B6. Third-party skill registry (`registry/skills.lock.json`)
+
+Each third-party skill has one record:
+
+| Field | Example |
+|---|---|
+| `name` | `markdown-tools` |
+| `upstream` | `daymade/claude-code-skills` (never a fork) |
+| `pinned` | Commit or version |
+| `license` | `MIT` |
+| `security` | skills.sh and Tessl scan results, date checked |
+| `analytics` | Installs, stars, Tessl quality and eval impact, date checked |
+| `our_eval` | Tokens Δ, cost Δ, pass-rate Δ from our benchmark |
+| `status` | `trial`, `active`, `archived` |
+| `review_by` | Date of next review |
+
+A scheduled check compares pinned versions with upstream. An upgrade is a normal proposal: it must pass the eval gate.
+
+## B7. Self-improvement loop
+
+The loop has six steps. Each step has a trigger and an output file.
+
+| Step | Trigger | What happens | Output |
+|---|---|---|---|
+| 1. Capture | End of each session (Stop hook) and the `/lesson` skill | Record user corrections, retries, tool errors and new facts in a short form | `improve/lessons/inbox.md` |
+| 2. Review | Weekly scheduled task, or `/retro` | Group lessons. Drop noise. Turn repeated lessons into a proposal | `improve/proposals/<id>.md` |
+| 3. Evaluate | Each proposal | Run the eval tasks with and without the change | Result table in the proposal |
+| 4. Adopt | Eval gate passes | Claude opens a pull request. You merge it | Commit, `CHANGELOG.md` line, decision record |
+| 5. Prune | Monthly scheduled task | Archive skills with no use in 90 days, stale memory, old logs. Check every budget | Pull request with removals |
+| 6. Discover | Quarterly scheduled task | Search the analytics registries for new or better skills (Part A rules) | Rows in `registry/candidates.md` |
+
+### Eval gate
+
+A proposal passes only if all of these are true:
+
+1. The pass rate is the same or higher.
+2. The total tokens per task are the same or lower, or the accuracy gain is worth the added cost and you agree in writing in the proposal.
+3. No token budget (Section B8) is exceeded.
+4. The security and license checks pass for any new third-party code.
+
+### Guardrails for self-improvement
+
+| ID | Guardrail |
+|---|---|
+| S1 | Protected files: `.claude/settings.json`, `.claude/hooks/`, permission rules and `scripts/restore*`. Claude can propose changes to them but must not commit them directly. |
+| S2 | Claude never merges its own pull request. |
+| S3 | A git tag `known-good` marks the last state that passed every check. `scripts/rollback` returns to it. |
+| S4 | A proposal changes one thing. Bundled changes make the eval meaningless. |
+| S5 | Lessons are facts and patterns, never secrets. The secret scan from F6 runs on the inbox too. |
+| S6 | If the weekly review finds no useful lesson, it changes nothing. No change is a valid result. |
+
+## B8. Efficiency budgets
+
+The CI budget check fails if a limit is exceeded.
+
+| Item | Budget | Check |
+|---|---|---|
+| `CLAUDE.md` | 1,500 tokens | `scripts/budget` |
+| `memory/INDEX.md` | 2,000 tokens | `scripts/budget` |
+| One skill description | 100 words | `scripts/budget` |
+| Total session-start overhead (all rules, indexes, skill descriptions, MCP tool lists) | 8,000 tokens | Measured in a fresh session each month |
+| Active third-party skills | 15 | `registry/skills.lock.json` |
+| Hooks on one event | 3 | `scripts/budget` |
+
+Note: The numbers are starting values. Change them only through a proposal with eval data.
+
+## B9. Metrics to watch
+
+| Metric | Source | Target trend |
+|---|---|---|
+| Tokens and cost per eval task | `evals/runs/` | Down or flat |
+| Eval pass rate | `evals/runs/` | Up or flat |
+| Session-start overhead | Monthly measurement | Flat |
+| Memory recall rate | Memory test cases (Section 10.4) | Up or flat |
+| Skill use count | `registry/usage.json` | Unused skills get archived |
+| Lessons per week that become proposals | `improve/` | Shows whether the loop works |
+| Tokens saved by the mods | `savings-proof` log | Up |
+
+## B10. Build order
+
+| Phase | Work | Done when |
+|---|---|---|
+| 0 | Create `claudio`. Add the layout, `CLAUDE.md`, templates and the budget script. | CI runs and passes on an empty repo |
+| 1 | Build the memory system with failsafes F1 to F10. | All six memory test cases pass |
+| 2 | Build the eval harness and record the baseline with no extra skills. | `evals/baselines.json` exists |
+| 3 | Add skills from the Part A research, one proposal each. | Each skill has passed the eval gate |
+| 4 | Turn on the self-improvement loop: capture, weekly review, monthly prune, quarterly discovery. | First weekly review produces a report |
+| 5 | Move the token-saving mods in, after they pass on Linux. | Mods work in a cloud session |
+| 6 | Package the tooling as plugins so that your other projects can install it. | One other project uses it |
+
+## B11. Risks to long-term use
+
+| Risk | Action |
+|---|---|
+| Rules and memory grow until they cost more than they save | Budgets (B8), monthly prune (B7 step 5) |
+| Self-improvement makes the setup worse | Eval gate, one change per proposal, `known-good` tag, human merge |
+| Claude Code changes its formats | Pin the Claude Code version in the docs. Re-run evals after each major update. Record format changes in a decision record. |
+| A third-party skill turns unsafe in a new version | Pinned versions, review dates, security re-check before upgrade |
+| Memory is lost with a cloud container | Memory lives in git. The Stop hook warns about changes that are not committed. Backup branch (F8). |
+| You stop using a feature but it stays loaded | Usage counts and the 90-day archive rule |
+
+---
+
+## Sources from the first scan
 
 - [Graphify on GitHub (Graphify-Labs)](https://github.com/Graphify-Labs/graphify)
 - [Graphify mirror (safishamsi)](https://github.com/safishamsi/graphify)
