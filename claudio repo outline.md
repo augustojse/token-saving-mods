@@ -29,6 +29,8 @@ Memory keeping and cataloguing is a required area. The memory system must store 
 4. Include new skills if the data shows that they do a better job than known skills.
 5. Do not add a skill that only repeats what an existing mod in this repo already does (see Section 3).
 6. Use measured data. Do not accept a vendor's claim without an independent test or our own test.
+7. Judge candidates with skill registries that publish analytics: skills.sh (installs, security audits), Tessl (review score, quality %, eval impact, Snyk scan) and GitHub (stars, license, fork status). Use installs and stars to find candidates. Use evals and independent tests to rank them.
+8. If a skill repository is a fork, use the upstream repository.
 
 ---
 
@@ -131,6 +133,10 @@ All data in this section is **unverified**. Phase 2 must check each line.
 | **caveman** (JuliusBrussee/caveman) | Terse replies. Advertised −65%. | JetBrains: −8.5% output tokens. Implicator: −12 to −23% output. Adds about 1 to 1.5k input tokens per turn. | Output only. Check if net savings are positive in long sessions. |
 | caveman compress tool | Compresses memory files such as `CLAUDE.md` | Not tested yet | Input-side saving. Test with the memory system. |
 | Code index tools (to find in Phase 1) | Semantic or AST code search | Not tested yet | Compare with graphify. |
+| context-mode (mksglu) | Runs big tool output in a sandbox. 60 to 98% context saving (vendor). | None. 34.8K stars, 1M npm downloads. ELv2 license. | Input-side. Test against `input-router`. See `research/skill-inspection-2026-12-04.md`. |
+| token-efficiency (rohitg00/pro-workflow) | 40 to 60% less waste (claim) | None. Tessl quality 76%. Security scans pass. | Mostly output-side. |
+| token-optimizer (alexgreensh) | Audits context waste | None. Snyk Fail, Socket Warn. PolyForm Noncommercial. | Do not install until the Snyk finding is read. |
+| rtk | 60 to 90% less command output (claim) | JetBrains: +7.6% cost at low effort, no saving at high effort. | Rejected. |
 
 ### 6.2 Accuracy and function
 
