@@ -6,6 +6,16 @@ Source: lecture slides for Cognition, 9th edition (Reisberg). Each section lists
 
 ## Chapter 7: The Many Types of Memory
 
+### Highlights
+- **Big idea:** How you learn decides how you can retrieve. Memory is a network, and cues travel along its links.
+- **Context matters:** Memory is best when the test matches the learning (context, thoughts, mood). A cue works if it matches how you thought about the item.
+- **Spreading activation:** Activating one idea raises activation of related ideas. This explains hints and semantic priming.
+- **Two kinds of "knowing":** Familiarity (it feels known) and source memory (I know where from) are separate.
+- **Explicit vs implicit:** Explicit memory is conscious (recall, recognition). Implicit memory shows in behavior (priming, skills, conditioning) without awareness.
+- **Fluency effect:** Easy processing feels like familiarity. This causes false fame and the illusion of truth.
+- **Amnesia:** Patients like H.M. lose new explicit memories but keep implicit memory. Episodic and semantic memory can be lost separately.
+- **Study tip:** Learn from several angles, because you cannot know how you will need the information.
+
 ### 7.1 Learning as preparation for retrieval
 - Retrieval can be recall or recognition.
 - Learning builds connections to existing memory. These connections are retrieval paths.
@@ -76,6 +86,16 @@ Source: lecture slides for Cognition, 9th edition (Reisberg). Each section lists
 
 ## Chapter 10: Language
 
+### Highlights
+- **Big idea:** Language is built in layers (phoneme, morpheme, word, phrase, sentence). A small set of units makes endless new sentences (generativity).
+- **Speech perception is hard:** Speech has few gaps, and sounds overlap (coarticulation). Listeners rely on top-down knowledge, such as phonemic restoration.
+- **Categorical perception:** We hear differences between sound categories better than within them.
+- **Syntax:** Rules for structure, separate from meaning. Phrase-structure trees show how words group.
+- **Parsing:** Listeners build structure word by word, prefer simple readings and active voice, and can be misled (garden-path sentences).
+- **Beyond words:** Prosody (pitch and pauses) and pragmatics (conversation rules, common ground) add meaning.
+- **Biology:** Broca's area damage gives nonfluent aphasia. Wernicke's area damage gives fluent aphasia. Children need a human language environment.
+- **Language and thought:** Linguistic relativity says language shapes thought. The effect is mostly indirect, through attention. Bilingual children learn both languages at a normal pace.
+
 ### 10.1 Organization of language
 - Levels from large to small: sentence → phrase → word → morpheme → phoneme.
 - **Morpheme**: smallest unit that carries meaning.
@@ -145,6 +165,20 @@ Source: lecture slides for Cognition, 9th edition (Reisberg). Each section lists
 ---
 
 ## Chapter 12: Judgment and Reasoning
+
+### Highlights
+- **Big idea:** People often use fast shortcuts (heuristics) instead of careful reasoning. Shortcuts usually work but cause predictable errors.
+- **Attribute substitution:** You answer an easy question in place of the hard one.
+  - Availability: "How easily do examples come to mind?"
+  - Representativeness: "How much does it resemble the category?"
+  - Affect: "How does it feel?"
+  - Effort: "How hard was it to get?"
+- **Common errors:** Ignoring base rates, gambler's fallacy, reasoning from one case, and seeing relationships that do not exist (illusory covariation).
+- **Dual-process:** Type 1 is fast and automatic. Type 2 is slow and effortful. Time pressure favors Type 1. Training and clear frequency formats help Type 2.
+- **Confirmation bias:** People seek support for their beliefs, reinterpret disconfirming evidence, and keep beliefs after the evidence is gone.
+- **Logic:** The four-card task is hard in abstract form and easy with familiar rules.
+- **Framing:** The same outcome gets different choices as a gain or a loss. Defaults and wording shift decisions.
+- **Emotion:** Gut feelings guide choices. People predict the direction of feelings well but overestimate their size and length.
 
 ### 12.1 Judgment and attribute substitution
 - **Judgment**: drawing conclusions from evidence.
@@ -217,6 +251,16 @@ Source: lecture slides for Cognition, 9th edition (Reisberg). Each section lists
 ---
 
 ## Chapter 14: Intelligence
+
+### Highlights
+- **Big idea:** Intelligence tests are reliable and predict outcomes, but they capture only part of what we call smart.
+- **Measurement:** IQ tests (such as the WAIS) use verbal and visual subtests. Reliability is consistency. Validity is measuring the right thing.
+- **Structure:** Scores correlate, which supports general intelligence (g). A hierarchical model places g above broad and specialized abilities.
+- **Fluid vs crystallized:** Fluid (new problems) declines with age. Crystallized (knowledge, vocabulary) holds or grows.
+- **Mechanisms:** Faster processing, working memory, executive control and a parietal-frontal brain network link to higher scores.
+- **Beyond IQ:** Practical intelligence, rationality (Cognitive Reflection Test), emotional intelligence and Gardner's multiple intelligences are other views. Some are debated.
+- **Genes and environment:** Both matter and they interact. Twin and adoption data show genetic influence and the effect of environment. The Flynn effect shows rising scores over time.
+- **Groups:** Average group gaps relate to economic and environmental factors. Stereotype threat can lower performance.
 
 ### 14.1 What is intelligence?
 - Definitions differ by culture (a Western focus on speech vs East Asian views).
