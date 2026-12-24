@@ -101,7 +101,7 @@ To turn one part off in every chat, add `"input-router:file": false` (or `:conne
 
 ## Setup
 
-- Needs `pdftotext` and `pdfinfo` (Poppler for Windows, with its `bin` folder on PATH) for PDFs. Without them, PDFs pass through.
+- Needs `pdftotext` and `pdfinfo` for PDFs. Windows: Poppler for Windows, with its `bin` folder on PATH. macOS: `brew install poppler`. Linux: `sudo apt install poppler-utils`. Without them, PDFs pass through.
 - No options.
 
 ## Limits

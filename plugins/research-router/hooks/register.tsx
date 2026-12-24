@@ -212,6 +212,23 @@ async function isWin($: EngineInterface): Promise<boolean> {
   if (win === undefined) win = (await $.env.get('OS').catch(() => undefined)) === 'Windows_NT'
   return win
 }
+// Windows is told by the OS variable. Elsewhere `uname -s` tells Linux from macOS; if uname
+// fails, the macOS commands run, as they did before the Linux port.
+let sysName: 'windows' | 'mac' | 'linux' | undefined
+async function system($: EngineInterface): Promise<'windows' | 'mac' | 'linux'> {
+  if (sysName === undefined) {
+    if (await isWin($)) sysName = 'windows'
+    else {
+      const r = await $.process.run(['uname', '-s'], { timeoutMs: 5000 }).catch(() => null)
+      sysName = r?.stdout.trim() === 'Linux' ? 'linux' : 'mac'
+    }
+  }
+  return sysName
+}
+// Linux: xdg-open starts in the background, so a browser that stays open never holds the hook.
+// (On Debian and Ubuntu /usr/bin/open is openvt, a different program, so `open` is not used there.)
+const OPEN_LINUX = `command -v xdg-open >/dev/null 2>&1 || { echo "xdg-open not found (sudo apt install xdg-utils)" >&2; exit 127; }
+(xdg-open "$1" >/dev/null 2>&1 &)`
 function b64(text: string): string {
   const bytes = new TextEncoder().encode(text)
   let raw = ''
@@ -413,7 +430,7 @@ async function findFirecrawl($: EngineInterface): Promise<Firecrawl | null> {
   } catch {
     // No nvm here.
   }
-  dirs.push('/opt/homebrew/bin', '/usr/local/bin', `${home}/.local/bin`, `${home}/.npm-global/bin`, `${home}/.bun/bin`, `${home}/.volta/bin`)
+  dirs.push('/opt/homebrew/bin', '/usr/local/bin', '/usr/bin', `${home}/.local/bin`, `${home}/.npm-global/bin`, `${home}/.bun/bin`, `${home}/.volta/bin`)
   const nodes = ['/opt/homebrew/bin/node', '/usr/local/bin/node', '/usr/bin/node']
   for (const dir of dirs) {
     if (!(await exists($, `${dir}/firecrawl`))) continue
@@ -424,7 +441,9 @@ async function findFirecrawl($: EngineInterface): Promise<Firecrawl | null> {
   }
   // Last try: the person's own shell knows their PATH.
   try {
-    const r = await $.process.run(['/bin/zsh', '-ilc', 'command -v firecrawl; command -v node'], { timeoutMs: 8000 })
+    // macOS uses zsh; Kubuntu uses bash. Take the person's own $SHELL, then zsh, then bash.
+    const ask = 'for s in "$SHELL" /bin/zsh /bin/bash; do if [ -x "$s" ]; then exec "$s" -ilc "command -v firecrawl; command -v node"; fi; done'
+    const r = await $.process.run(['/bin/sh', '-c', ask], { timeoutMs: 8000 })
     const found = r.stdout.split('\n').map(s => s.trim()).filter(s => s.startsWith('/'))
     const bin = found.find(s => s.endsWith('/firecrawl'))
     const node = found.find(s => s.endsWith('/node'))
@@ -1517,9 +1536,13 @@ export const register: Register = on => {
     if (m) {
       const run = ((await read($, runsAtom)) ?? []).find(r => r.id === Number(m[1]))
       if (run?.notes) {
-        const opened = (await isWin($))
-          ? ps($, 'Start-Process -FilePath $env:MODS_PATH', { MODS_PATH: run.notes.replace(/\//g, '\\') }, { timeoutMs: 10_000 })
-          : $.process.run(['/usr/bin/open', run.notes], { timeoutMs: 10_000 })
+        const sys = await system($)
+        const opened =
+          sys === 'windows'
+            ? ps($, 'Start-Process -FilePath $env:MODS_PATH', { MODS_PATH: run.notes.replace(/\//g, '\\') }, { timeoutMs: 10_000 })
+            : sys === 'linux'
+              ? $.process.run(['/bin/sh', '-c', OPEN_LINUX, 'sh', run.notes], { timeoutMs: 10_000 })
+              : $.process.run(['/usr/bin/open', run.notes], { timeoutMs: 10_000 })
         await opened.catch(err => log($, 'open', err))
       }
     }

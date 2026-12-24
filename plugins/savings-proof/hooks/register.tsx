@@ -580,6 +580,22 @@ async function isWin($: EngineInterface): Promise<boolean> {
   if (win === undefined) win = (await $.env.get('OS').catch(() => undefined)) === 'Windows_NT'
   return win
 }
+// Windows is told by the OS variable. Elsewhere `uname -s` tells Linux from macOS; if uname
+// fails, the macOS commands run, as they did before the Linux port.
+let sysName: 'windows' | 'mac' | 'linux' | undefined
+async function system($: EngineInterface): Promise<'windows' | 'mac' | 'linux'> {
+  if (sysName === undefined) {
+    if (await isWin($)) sysName = 'windows'
+    else {
+      const r = await $.process.run(['uname', '-s'], { timeoutMs: 5000 }).catch(() => null)
+      sysName = r?.stdout.trim() === 'Linux' ? 'linux' : 'mac'
+    }
+  }
+  return sysName
+}
+// Linux: xdg-open starts in the background, so an editor that stays open never holds the hook.
+const OPEN_LINUX = `command -v xdg-open >/dev/null 2>&1 || { echo "xdg-open not found (sudo apt install xdg-utils)" >&2; exit 127; }
+(xdg-open "$1" >/dev/null 2>&1 &)`
 function b64(text: string): string {
   const bytes = new TextEncoder().encode(text)
   let raw = ''
@@ -959,10 +975,14 @@ async function openFile($: EngineInterface, key: string) {
   let note = 'The detail file is missing.'
   if (path) {
     try {
-      // Windows: Notepad, as macOS open -t opens the text editor.
-      const r = (await isWin($))
-        ? await ps($, "Start-Process -FilePath 'notepad.exe' -ArgumentList ('\"' + $env:MODS_PATH + '\"')", { MODS_PATH: path.replace(/\//g, '\\') }, { timeoutMs: 10_000 })
-        : await $.process.run(['open', '-t', path])
+      // Windows: Notepad, as macOS open -t opens the text editor. Linux: the default app for the file.
+      const sys = await system($)
+      const r =
+        sys === 'windows'
+          ? await ps($, "Start-Process -FilePath 'notepad.exe' -ArgumentList ('\"' + $env:MODS_PATH + '\"')", { MODS_PATH: path.replace(/\//g, '\\') }, { timeoutMs: 10_000 })
+          : sys === 'linux'
+            ? await $.process.run(['/bin/sh', '-c', OPEN_LINUX, 'sh', path], { timeoutMs: 10_000 })
+            : await $.process.run(['open', '-t', path])
       note = r.exitCode === 0 ? `Opened ${tilde(path)}` : 'Could not open the file.'
       if (r.exitCode !== 0) await log($, `open exited ${r.exitCode}: ${r.stderr.trim()}`)
     } catch (err) {

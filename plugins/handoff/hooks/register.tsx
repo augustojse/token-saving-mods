@@ -48,9 +48,36 @@ async function removeFile($: EngineInterface, path: string) {
   if (await isWin($)) await ps($, 'Remove-Item -LiteralPath $env:MODS_PATH -Force -ErrorAction SilentlyContinue', { MODS_PATH: path })
   else await $.process.run(['rm', '-f', path])
 }
+// ---- Which system ----
+// Windows is told by the OS variable. Elsewhere `uname -s` tells Linux from macOS; if uname
+// fails, the macOS commands run, as they did before the Linux port.
+let sysName: 'windows' | 'mac' | 'linux' | undefined
+async function system($: EngineInterface): Promise<'windows' | 'mac' | 'linux'> {
+  if (sysName === undefined) {
+    if (await isWin($)) sysName = 'windows'
+    else {
+      const r = await $.process.run(['uname', '-s'], { timeoutMs: 5000 }).catch(() => null)
+      sysName = r?.stdout.trim() === 'Linux' ? 'linux' : 'mac'
+    }
+  }
+  return sysName
+}
+// Linux: xdg-open starts in the background, so a browser that stays open never holds the hook.
+const OPEN_LINUX = `command -v xdg-open >/dev/null 2>&1 || { echo "xdg-open not found (sudo apt install xdg-utils)" >&2; exit 127; }
+(xdg-open "$1" >/dev/null 2>&1 &)`
+// Linux: the first clipboard tool that is there. Their output goes to /dev/null because wl-copy
+// and xclip leave a copy running in the background, and it would keep the pipes open.
+const COPY_LINUX = `if [ -n "$WAYLAND_DISPLAY" ] && command -v wl-copy >/dev/null 2>&1; then exec wl-copy >/dev/null 2>&1
+elif command -v xclip >/dev/null 2>&1; then exec xclip -selection clipboard >/dev/null 2>&1
+elif command -v xsel >/dev/null 2>&1; then exec xsel --clipboard --input >/dev/null 2>&1
+elif command -v wl-copy >/dev/null 2>&1; then exec wl-copy >/dev/null 2>&1
+else echo "no clipboard tool: sudo apt install wl-clipboard xclip" >&2; exit 127; fi`
+
 // Opens a file or a URL with its default app. Explorer wants backslashes in a file path.
 async function openWith($: EngineInterface, target: string) {
-  if (!(await isWin($))) return $.process.run(['open', target])
+  const sys = await system($)
+  if (sys === 'mac') return $.process.run(['open', target])
+  if (sys === 'linux') return $.process.run(['/bin/sh', '-c', OPEN_LINUX, 'sh', target], { timeoutMs: 10_000 })
   const isUrl = /^[a-z][a-z0-9+.-]*:\/\//i.test(target)
   return ps($, 'Start-Process -FilePath $env:MODS_PATH', { MODS_PATH: isUrl ? target : target.replace(/\//g, '\\') })
 }
@@ -533,10 +560,18 @@ async function note($: EngineInterface, text: string) {
 async function copy($: EngineInterface) {
   if (!handoffText) return
   // Windows: Set-Clipboard, fed base64 so smart quotes and dashes survive (clip.exe reads the console code page).
-  const r = (await isWin($))
-    ? await ps($, 'Set-Clipboard -Value ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String([Console]::In.ReadToEnd().Trim())))', {}, { stdin: b64(handoffText) })
-    : await $.process.run(['pbcopy'], { stdin: handoffText })
-  await note($, r.exitCode === 0 ? `Copied. Paste it into a new chat with ${win ? 'Ctrl+V' : '⌘V'}.` : 'Copy failed. Use Open file instead.')
+  // Linux: wl-copy (Wayland, the Kubuntu default), then xclip or xsel (X11).
+  const sys = await system($)
+  const r =
+    sys === 'windows'
+      ? await ps($, 'Set-Clipboard -Value ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String([Console]::In.ReadToEnd().Trim())))', {}, { stdin: b64(handoffText) })
+      : sys === 'linux'
+        ? await $.process.run(['/bin/sh', '-c', COPY_LINUX], { stdin: handoffText, timeoutMs: 10_000 })
+        : await $.process.run(['pbcopy'], { stdin: handoffText })
+  const paste = sys === 'mac' ? '⌘V' : sys === 'linux' ? 'Ctrl+V (Ctrl+Shift+V in a terminal)' : 'Ctrl+V'
+  const failed =
+    sys === 'linux' && r.exitCode === 127 ? 'Copy failed: no clipboard tool. Run: sudo apt install wl-clipboard xclip. Or use Open file.' : 'Copy failed. Use Open file instead.'
+  await note($, r.exitCode === 0 ? `Copied. Paste it into a new chat with ${paste}.` : failed)
 }
 
 async function petAlive($: EngineInterface) {
