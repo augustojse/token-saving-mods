@@ -21,13 +21,17 @@ Most mods use Haiku (the cheaper model) to read or judge things first, so the ma
 ## Requirements
 
 - Claude Code 2.1.287 or newer in the terminal, or 2.1.286 or newer in the desktop app.
-- Windows 10 or 11 with Windows PowerShell 5.1 (built in). The pack was built for Windows and has not been fully tested there. It may not work on Linux or macOS.
+- One of these systems:
+  - **Linux** (tested path: Ubuntu and Kubuntu, X11 and Wayland). See [INSTALL-LINUX.md](INSTALL-LINUX.md). The Linux port was checked with shell tests and a syntax check. It has not run inside a live Claude Code session yet.
+  - **Windows** 10 or 11 with Windows PowerShell 5.1 (built in). Built for Windows, not fully tested there.
+  - **macOS** (the original build).
 
 Optional extras (the mods work without them):
-- `input-router` reads PDFs only if [Poppler for Windows](https://github.com/oschwartz10612/poppler-windows) is installed and its `bin` folder is on your PATH.
+- `input-router` reads PDFs only if `pdftotext` and `pdfinfo` are installed. Linux: `sudo apt install poppler-utils`. Windows: [Poppler for Windows](https://github.com/oschwartz10612/poppler-windows), with its `bin` folder on your PATH.
 - `research-router` uses Firecrawl only if the Firecrawl CLI is installed with npm.
+- `efficient-browser-use` on Linux needs ImageMagick. `handoff` on Linux needs `wl-clipboard` (Wayland) or `xclip` (X11).
 
-On Windows, WebP pictures are not made smaller. PNG and JPEG pictures are.
+On Windows, WebP pictures are not made smaller. PNG and JPEG pictures are. On Linux, PNG, JPEG, GIF and WebP are all made smaller.
 
 ## Install
 

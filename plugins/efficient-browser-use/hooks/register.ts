@@ -3,7 +3,7 @@ import { addShots, closePane, loadTotals, openPane, registerPane, resetPane, res
 import type { ShotCard } from '../types'
 
 // Efficient Browser Use: during a browser task Claude takes a screenshot after almost every click, and
-// each one costs about width x height / 750 tokens. This mod shrinks each screenshot with macOS `sips`
+// each one costs about width x height / 750 tokens. This mod shrinks each screenshot with macOS `sips` (Linux: ImageMagick)
 // (on Windows, with PowerShell and System.Drawing)
 // before Claude reads it, or in describe mode has a Haiku subagent write it out in words instead.
 // It owns every tool result with an image block (TOKEN-MODS-SPEC section 6): browser pane and Chrome
@@ -289,12 +289,35 @@ function shape(node: unknown, depth = 0): string {
 
 // ---- shrinking ----
 
+// Shell helpers that SHRINK and THUMB share. The system decides the tools:
+//   macOS: base64 -D / -i, and sips for pictures.
+//   Linux: base64 -d / -w 0, and ImageMagick (magick, or convert and identify on older installs;
+//          apt install imagemagick). ImageMagick also reads WebP, which sips cannot write.
+// They define: decode (stdin to stdout), encode FILE, dims FILE (prints "w h"),
+// resize LONG FMT IN OUT (long side in px; the Linux tool takes the format from OUT's extension),
+// and thumb IN OUT (160 px JPEG at quality 60).
+const SH_TOOLS = `OS=$(uname -s)
+decode() { if [ "$OS" = Darwin ]; then base64 -D; else base64 -d; fi; }
+encode() { if [ "$OS" = Darwin ]; then base64 -i "$1"; else base64 -w 0 "$1"; fi; }
+if command -v sips >/dev/null 2>&1; then
+  dims() { sips -g pixelWidth -g pixelHeight "$1" | awk '/pixelWidth/{w=$2} /pixelHeight/{h=$2} END{print w, h}'; }
+  resize() { if [ -n "$2" ]; then sips -Z "$1" -s format "$2" "$3" --out "$4" >/dev/null; else sips -Z "$1" "$3" --out "$4" >/dev/null; fi; }
+  thumb() { sips --resampleHeightWidthMax 160 -s format jpeg -s formatOptions 60 "$1" --out "$2" >/dev/null; }
+else
+  if command -v magick >/dev/null 2>&1; then im="magick"; ident="magick identify"
+  elif command -v convert >/dev/null 2>&1 && command -v identify >/dev/null 2>&1; then im="convert"; ident="identify"
+  else echo "no picture tool: install imagemagick (sudo apt install imagemagick)" >&2; exit 127; fi
+  dims() { $ident -format '%w %h' "$1[0]"; }
+  resize() { $im "$3[0]" -resize "$1x$1>" "$4"; }
+  thumb() { $im "$1[0]" -background white -flatten -resize 160x160 -quality 60 "$2"; }
+fi`
+
 // Decodes stdin, reads the size, shrinks to scale (never under min), prints the new size and bytes.
 const SHRINK = `set -e
+${SH_TOOLS}
 in="$1"; out="$2"; scale="$3"; min="$4"; keep="$5"; fmt="$6"
 mkdir -p "$(dirname "$in")"
-base64 -D > "$in"
-dims() { sips -g pixelWidth -g pixelHeight "$1" | awk '/pixelWidth/{w=$2} /pixelHeight/{h=$2} END{print w, h}'; }
+decode > "$in"
 set -- $(dims "$in")
 w=$1; h=$2; long=$w
 if [ "$h" -gt "$w" ]; then long=$h; fi
@@ -305,11 +328,10 @@ if [ "$target" -ge "$long" ]; then
   if [ "$keep" != 1 ]; then rm -f "$in"; fi
   exit 0
 fi
-if [ -n "$fmt" ]; then sips -Z "$target" -s format "$fmt" "$in" --out "$out" >/dev/null
-else sips -Z "$target" "$in" --out "$out" >/dev/null; fi
+resize "$target" "$fmt" "$in" "$out"
 set -- $(dims "$out")
 echo "OUT $1 $2"
-base64 -i "$out"
+encode "$out"
 rm -f "$out"
 if [ "$keep" != 1 ]; then rm -f "$in"; fi`
 
@@ -363,16 +385,16 @@ async function shrink($: EngineInterface, base64: string, mime: string, keep: bo
         ['/bin/sh', '-c', SHRINK, 'sh', file, `${stem}-out.${ext}`, String(settings.scale), String(settings.min), keep ? '1' : '0', fmt],
         { stdin: base64, timeoutMs: 20_000 },
       )
-  if (r.exitCode !== 0) throw new Error(`sips exit ${r.exitCode}: ${r.stderr.slice(0, 200)}`)
+  if (r.exitCode !== 0) throw new Error(`picture tool exit ${r.exitCode}: ${r.stderr.slice(0, 200)}`)
   // PowerShell may end lines with CRLF.
   const lines = r.stdout.split(/\r?\n/)
   const head = /^IN (\d+) (\d+)$/.exec(lines[0] ?? '')
-  if (!head) throw new Error(`no size from sips: ${r.stdout.slice(0, 80)}`)
+  if (!head) throw new Error(`no size from the picture tool: ${r.stdout.slice(0, 80)}`)
   const w = Number(head[1])
   const h = Number(head[2])
   if (lines[1] === 'SKIP') return { w, h, mime: kind, file }
   const out = /^OUT (\d+) (\d+)$/.exec(lines[1] ?? '')
-  if (!out) throw new Error(`no new size from sips: ${String(lines[1]).slice(0, 80)}`)
+  if (!out) throw new Error(`no new size from the picture tool: ${String(lines[1]).slice(0, 80)}`)
   return { w, h, nw: Number(out[1]), nh: Number(out[2]), base64: lines.slice(2).join('').replace(/\s+/g, ''), mime: fmt ? 'image/png' : kind, file }
 }
 
@@ -380,11 +402,12 @@ async function shrink($: EngineInterface, base64: string, mime: string, keep: bo
 
 // A 160 px JPEG of the picture Claude got, for the newest cards in the pane.
 const THUMB = `set -e
+${SH_TOOLS}
 in="$1"; out="$2"
 mkdir -p "$(dirname "$in")"
-base64 -D > "$in"
-sips --resampleHeightWidthMax 160 -s format jpeg -s formatOptions 60 "$in" --out "$out" >/dev/null
-base64 -i "$out"
+decode > "$in"
+thumb "$in" "$out"
+encode "$out"
 rm -f "$in" "$out"`
 
 // THUMB for Windows: the long side made 160 px, saved as JPEG at quality 60, printed as base64.

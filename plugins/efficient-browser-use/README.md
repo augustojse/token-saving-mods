@@ -50,7 +50,9 @@ The `/mods` switchboard turns it off with `"efficient-browser-use": false` in `~
 
 ## Limits
 
-- Needs Windows PowerShell 5.1 (built into Windows 10 and 11). WebP pictures cannot be shrunk on Windows and pass as they are.
+- Windows: needs Windows PowerShell 5.1 (built into Windows 10 and 11). WebP pictures cannot be shrunk on Windows and pass as they are.
+- macOS: uses `sips`, which is built in.
+- Linux: needs ImageMagick (`sudo apt install imagemagick`). The mod uses `magick`, or `convert` and `identify` on older installs. PNG, JPEG, GIF and WebP all work. Without ImageMagick, pictures pass through as they are and the log says "no picture tool".
 - Describe mode loses exact positions. To click, Claude uses `read_page` or `find`, or you type `/efficient-browser full` and it takes the screenshot again.
 - Pasted pictures in the prompt cannot be shrunk. A mod sees that they exist, but only a managed-settings install can read their bytes, and no hook can change the attachment list. The mod logs that they went by.
 - Do not load this mod and Image Offload at the same time. Both would shrink the same screenshot.

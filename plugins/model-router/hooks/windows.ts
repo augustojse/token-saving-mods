@@ -32,9 +32,19 @@ export async function removeFile($: EngineInterface, path: string) {
   if (await isWin($)) await ps($, 'Remove-Item -LiteralPath $env:MODS_PATH -Force -ErrorAction SilentlyContinue', { MODS_PATH: path })
   else await $.process.run(['/bin/rm', '-f', path])
 }
+// Linux: xdg-open starts in the background, so an editor that stays open never holds the hook.
+// (On Debian and Ubuntu /usr/bin/open is openvt, a different program, so `open` is not used there.)
+const OPEN_LINUX = `command -v xdg-open >/dev/null 2>&1 || { echo "xdg-open not found (sudo apt install xdg-utils)" >&2; exit 127; }
+(xdg-open "$1" >/dev/null 2>&1 &)`
+let linux: boolean | undefined
+async function isLinux($: EngineInterface): Promise<boolean> {
+  if (linux === undefined) linux = (await $.process.run(['uname', '-s'], { timeoutMs: 5000 }).catch(() => null))?.stdout.trim() === 'Linux'
+  return linux
+}
 // Opens a file with its default app. Explorer wants backslashes in a file path.
 export async function openFile($: EngineInterface, path: string) {
   if (await isWin($)) return ps($, 'Start-Process -FilePath $env:MODS_PATH', { MODS_PATH: path.replace(/\//g, '\\') }, { timeoutMs: 10_000 })
+  if (await isLinux($)) return $.process.run(['/bin/sh', '-c', OPEN_LINUX, 'sh', path], { timeoutMs: 10_000 })
   return $.process.run(['/usr/bin/open', path], { timeoutMs: 10_000 })
 }
 // Appends text to a file, making its folder; waits while another writer holds the file.
